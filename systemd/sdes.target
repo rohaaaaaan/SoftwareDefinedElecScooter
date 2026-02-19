@@ -1,0 +1,7 @@
+[Unit]
+Description=SDES — Software-Defined Electric Scooter (All Services)
+Documentation=https://github.com/rohan/sdes
+After=network.target
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,37 @@
+# =============================================================================
+# SDES Vehicle Control Unit (VCU) Service
+# =============================================================================
+# The brain of the scooter. Runs the state machine, safety checks,
+# torque arbitration. Depends on ALL subsystem services.
+#
+# Subscribes: battery/status, motor/telemetry, steering/input, brake/status,
+#             tyre/status, suspension/status, service/health
+# Publishes: motor/command, vehicle/state, ipc/display, safety/alert
+# ASIL: B (VCU crash = loss of control)
+# Ref: SYS-08, REQ-VCU-001 through REQ-VCU-006
+
+[Unit]
+Description=SDES Vehicle Control Unit (Orchestrator)
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service sdes-bms.service sdes-motor.service sdes-steering.service sdes-brake.service sdes-tyre.service sdes-suspension.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-vcu
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=2
+WatchdogSec=3
+
+# VCU is the most critical — tighter restart and watchdog
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

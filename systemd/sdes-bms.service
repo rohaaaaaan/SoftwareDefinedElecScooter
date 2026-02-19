@@ -1,0 +1,31 @@
+# =============================================================================
+# SDES Battery Management System (BMS) Service
+# =============================================================================
+# Monitors battery cells, SOC, temperature, and protection thresholds.
+#
+# Publishes: battery/status (10 Hz)
+# ASIL: B (Thermal runaway = hazard)
+# Ref: SYS-01, REQ-BAT-001 through REQ-BAT-010
+
+[Unit]
+Description=SDES Battery Management System
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-bms
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

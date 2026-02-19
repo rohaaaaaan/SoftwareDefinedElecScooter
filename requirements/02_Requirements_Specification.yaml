@@ -1,0 +1,901 @@
+# SDES Requirements Specification
+# Document: SDES-REQ-001
+# Version: 1.0
+# Standard: Based on ISO 29148 (Requirements Engineering)
+# Traceability: Each requirement traces to Systems Decomposition (SDES-SDD-001)
+
+# =============================================================================
+# REQUIREMENT SCHEMA
+# =============================================================================
+# Each requirement follows this structure:
+#   id:            Unique identifier (REQ-<SUBSYSTEM>-<NUMBER>)
+#   title:         Short descriptive title
+#   description:   Formal "shall" statement
+#   rationale:     WHY this requirement exists
+#   type:          FUNCTIONAL | NON_FUNCTIONAL | INTERFACE | SAFETY | PERFORMANCE
+#   priority:      MUST | SHOULD | COULD (MoSCoW)
+#   asil:          QM | ASIL_A | ASIL_B | ASIL_C | ASIL_D
+#   traces_to:     Link to Systems Decomposition component/function
+#   verified_by:   TEST | ANALYSIS | INSPECTION | DEMONSTRATION
+#   test_id:       Link to verification test (to be created)
+#   status:        DRAFT | REVIEWED | APPROVED | IMPLEMENTED | VERIFIED
+
+# =============================================================================
+# LEVEL 0 — VEHICLE-LEVEL REQUIREMENTS
+# =============================================================================
+vehicle_requirements:
+
+  - id: REQ-VEH-001
+    title: Maximum Vehicle Speed
+    description: >
+      The SDES shall limit maximum vehicle speed to 25 km/h in EU and INDIA mode
+      and 32 km/h in US mode, selectable via configuration.
+    rationale: Regulatory compliance (EU 2002/24/EC, US CPSC standards)
+    type: PERFORMANCE
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-02, SYS-08]
+    verified_by: TEST
+    test_id: TST-VEH-001
+    status: DRAFT
+
+  - id: REQ-VEH-002
+    title: Vehicle Range
+    description: >
+      The SDES shall provide a minimum range of 30 km on a single charge,
+      with a 75 kg rider on flat terrain at 20 km/h constant speed.
+    rationale: Market competitiveness, urban commuter use case
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-01, SYS-02]
+    verified_by: TEST
+    test_id: TST-VEH-002
+    status: DRAFT
+
+  - id: REQ-VEH-003
+    title: Emergency Stop Distance
+    description: >
+      The SDES shall be capable of a full stop within 3.0 meters
+      from 25 km/h on dry, level pavement using combined braking.
+    rationale: Rider safety, regulatory compliance
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-04, SYS-02, SYS-05]
+    verified_by: TEST
+    test_id: TST-VEH-003
+    status: DRAFT
+
+  - id: REQ-VEH-004
+    title: Vehicle Weight
+    description: >
+      The total vehicle weight (without rider) shall not exceed 15 kg.
+    rationale: Portability requirement for urban commuters
+    type: NON_FUNCTIONAL
+    priority: SHOULD
+    asil: QM
+    traces_to: [SYS-11]
+    verified_by: INSPECTION
+    test_id: TST-VEH-004
+    status: DRAFT
+
+  - id: REQ-VEH-005
+    title: Weather Resistance
+    description: >
+      The SDES electrical systems shall meet IPX5 protection rating
+      (water jets from any direction).
+    rationale: Outdoor use in rain conditions
+    type: NON_FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-01, SYS-02, SYS-06, SYS-08]
+    verified_by: TEST
+    test_id: TST-VEH-005
+    status: DRAFT
+
+  - id: REQ-VEH-006
+    title: Vehicle State Machine
+    description: >
+      The SDES shall implement the following operational states:
+      OFF, INIT, SELF_TEST, READY, DRIVE, BRAKING, REGEN, FAULT, SAFE_STOP.
+      Transitions shall follow the state diagram in SDES-SDD-001 Section 7.
+    rationale: Deterministic behavior, safety compliance
+    type: FUNCTIONAL
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-08]
+    verified_by: TEST
+    test_id: TST-VEH-006
+    status: DRAFT
+
+  - id: REQ-VEH-007
+    title: Startup Self-Test
+    description: >
+      On power-up, the SDES shall perform a self-test of all subsystems
+      within 5 seconds. If any safety-critical system fails, the vehicle
+      shall enter FAULT state and display the fault code on the IPC.
+    rationale: Pre-ride safety verification
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-08, SYS-06]
+    verified_by: TEST
+    test_id: TST-VEH-007
+    status: DRAFT
+
+  - id: REQ-VEH-008
+    title: Rider Weight Capacity
+    description: >
+      The SDES shall support a maximum rider weight of 100 kg
+      without performance degradation.
+    rationale: Structural and motor sizing requirement
+    type: PERFORMANCE
+    priority: MUST
+    asil: ASIL_A
+    traces_to: [SYS-07, SYS-11, SYS-02]
+    verified_by: TEST
+    test_id: TST-VEH-008
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — BATTERY SYSTEM REQUIREMENTS (SYS-01)
+# =============================================================================
+battery_requirements:
+
+  - id: REQ-BAT-001
+    title: Battery Voltage Range
+    description: >
+      The battery pack shall operate within a voltage range of
+      30.0V (empty) to 42.0V (fully charged).
+    rationale: 10S Li-ion cell voltage limits (3.0V–4.2V per cell)
+    type: PERFORMANCE
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C01]
+    verified_by: TEST
+    test_id: TST-BAT-001
+    status: DRAFT
+
+  - id: REQ-BAT-002
+    title: SOC Reporting Accuracy
+    description: >
+      The BMS shall report State of Charge (SOC) to the VCU with
+      an accuracy of ± 5% under all operating conditions.
+    rationale: Accurate range estimation for rider
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-01-C02, F-BAT-01]
+    verified_by: TEST
+    test_id: TST-BAT-002
+    status: DRAFT
+
+  - id: REQ-BAT-003
+    title: SOC Reporting Rate
+    description: >
+      The BMS shall publish SOC, voltage, current, and temperature
+      data to the message bus at a minimum rate of 10 Hz.
+    rationale: Real-time VCU decision making
+    type: INTERFACE
+    priority: MUST
+    asil: QM
+    traces_to: [IF-BAT-01, SYS-01-C02]
+    verified_by: TEST
+    test_id: TST-BAT-003
+    status: DRAFT
+
+  - id: REQ-BAT-004
+    title: Over-Voltage Protection
+    description: >
+      The BMS shall disconnect the battery from the load if any
+      cell voltage exceeds 4.25V. Disconnection shall occur within
+      100ms of detection.
+    rationale: Prevent cell damage and thermal runaway risk
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C02, F-BAT-02]
+    verified_by: TEST
+    test_id: TST-BAT-004
+    status: DRAFT
+
+  - id: REQ-BAT-005
+    title: Under-Voltage Protection
+    description: >
+      The BMS shall command motor shutdown and notify the VCU
+      if any cell voltage drops below 2.8V.
+    rationale: Prevent irreversible cell damage
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C02, F-BAT-02]
+    verified_by: TEST
+    test_id: TST-BAT-005
+    status: DRAFT
+
+  - id: REQ-BAT-006
+    title: Over-Temperature Shutdown
+    description: >
+      The BMS shall disconnect the battery if pack temperature
+      exceeds 60°C. The system shall enter SAFE_STOP state.
+    rationale: Thermal runaway prevention
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C03, F-BAT-02]
+    verified_by: TEST
+    test_id: TST-BAT-006
+    status: DRAFT
+
+  - id: REQ-BAT-007
+    title: Over-Current Protection
+    description: >
+      The BMS shall limit continuous discharge current to 30A.
+      If current exceeds 30A for more than 5 seconds, the BMS
+      shall reduce motor power request to the VCU.
+    rationale: Cell current rating protection
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C02, F-BAT-02]
+    verified_by: TEST
+    test_id: TST-BAT-007
+    status: DRAFT
+
+  - id: REQ-BAT-008
+    title: Cell Balancing
+    description: >
+      The BMS shall perform passive cell balancing during charging.
+      Cell voltage delta shall not exceed 50mV at end of charge.
+    rationale: Maximize pack capacity and longevity
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-01-C02, F-BAT-01]
+    verified_by: TEST
+    test_id: TST-BAT-008
+    status: DRAFT
+
+  - id: REQ-BAT-009
+    title: Short Circuit Detection
+    description: >
+      The BMS shall detect a short circuit condition and disconnect
+      the pack within 10ms.
+    rationale: Fire prevention
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-01-C02, F-BAT-02]
+    verified_by: TEST
+    test_id: TST-BAT-009
+    status: DRAFT
+
+  - id: REQ-BAT-010
+    title: Charge Cycle Logging
+    description: >
+      The BMS shall log the number of charge cycles and report
+      State of Health (SOH) as a percentage of original capacity.
+    rationale: Predictive maintenance, warranty tracking
+    type: FUNCTIONAL
+    priority: SHOULD
+    asil: QM
+    traces_to: [SYS-01-C02, F-BAT-04]
+    verified_by: DEMONSTRATION
+    test_id: TST-BAT-010
+    status: DRAFT
+
+  - id: REQ-BAT-011
+    title: Low Battery Warning
+    description: >
+      The system shall display a warning on the IPC when battery SOC
+      drops below 15%, and a critical alert below 5%.
+    rationale: Prevent rider from being stranded
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-01-C02, SYS-06, F-IPC-02]
+    verified_by: DEMONSTRATION
+    test_id: TST-BAT-011
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — MOTOR SYSTEM REQUIREMENTS (SYS-02)
+# =============================================================================
+motor_requirements:
+
+  - id: REQ-MOT-001
+    title: Continuous Power Output
+    description: >
+      The motor system shall deliver a minimum of 350W continuous
+      power at the rear wheel.
+    rationale: Adequate propulsion for 100kg rider + 15% grade
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-02-C01, F-MOT-01]
+    verified_by: TEST
+    test_id: TST-MOT-001
+    status: DRAFT
+
+  - id: REQ-MOT-002
+    title: Peak Power Output
+    description: >
+      The motor system shall deliver up to 700W peak power for
+      a duration not exceeding 10 seconds (hill climbing, acceleration).
+    rationale: Hill start and acceleration performance
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-02-C01, SYS-02-C02, F-MOT-01]
+    verified_by: TEST
+    test_id: TST-MOT-002
+    status: DRAFT
+
+  - id: REQ-MOT-003
+    title: Torque Response Time
+    description: >
+      The ESC shall respond to a torque request from the VCU
+      within 50ms of receiving the command.
+    rationale: Responsive throttle feel, safety
+    type: PERFORMANCE
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-02-C02, IF-MOT-01, F-MOT-01]
+    verified_by: TEST
+    test_id: TST-MOT-003
+    status: DRAFT
+
+  - id: REQ-MOT-004
+    title: Smooth Startup
+    description: >
+      The motor shall not produce acceleration jerk exceeding
+      0.5g during startup from standstill.
+    rationale: Rider safety, prevent loss of balance
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-02-C02, F-MOT-01]
+    verified_by: TEST
+    test_id: TST-MOT-004
+    status: DRAFT
+
+  - id: REQ-MOT-005
+    title: Speed Limiting
+    description: >
+      The ESC shall enforce configurable speed limits.
+      Available modes: ECO (15 km/h), NORMAL (20 km/h), SPORT (25/32 km/h).
+    rationale: Regulatory compliance, user preference
+    type: FUNCTIONAL
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-02-C02, REQ-VEH-001]
+    verified_by: TEST
+    test_id: TST-MOT-005
+    status: DRAFT
+
+  - id: REQ-MOT-006
+    title: Regenerative Braking
+    description: >
+      The motor system shall support regenerative braking with
+      configurable strength (Low: 5A, Med: 10A, High: 15A max regen current).
+    rationale: Energy recovery, braking assist
+    type: FUNCTIONAL
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-02-C02, F-MOT-02]
+    verified_by: TEST
+    test_id: TST-MOT-006
+    status: DRAFT
+
+  - id: REQ-MOT-007
+    title: Regen Disable at High SOC
+    description: >
+      The motor controller shall disable regenerative braking when
+      battery SOC exceeds 95%.
+    rationale: Prevent battery overcharge during regen
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-02-C02, SYS-01-C02, F-MOT-02]
+    verified_by: TEST
+    test_id: TST-MOT-007
+    status: DRAFT
+
+  - id: REQ-MOT-008
+    title: Motor Over-Temperature Protection
+    description: >
+      The ESC shall apply a linear derating curve starting at 80°C
+      motor temperature and cut off motor power at 120°C.
+    rationale: Motor winding protection
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_B
+    traces_to: [SYS-02-C04, F-MOT-03]
+    verified_by: TEST
+    test_id: TST-MOT-008
+    status: DRAFT
+
+  - id: REQ-MOT-009
+    title: Unintended Acceleration Prevention
+    description: >
+      The motor shall not engage if the throttle signal is active
+      at power-on (stuck throttle detection). The rider must release
+      and re-apply throttle after entering READY state.
+    rationale: Critical safety — prevent runaway vehicle
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-02-C02, SYS-08, SYS-03-C01]
+    verified_by: TEST
+    test_id: TST-MOT-009
+    status: DRAFT
+
+  - id: REQ-MOT-010
+    title: Motor Telemetry Reporting
+    description: >
+      The ESC shall report RPM, phase current, motor temperature,
+      and fault status to the VCU at 50 Hz minimum.
+    rationale: VCU needs real-time motor state for control decisions
+    type: INTERFACE
+    priority: MUST
+    asil: QM
+    traces_to: [IF-MOT-02, F-MOT-04]
+    verified_by: TEST
+    test_id: TST-MOT-010
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — STEERING SYSTEM REQUIREMENTS (SYS-03)
+# =============================================================================
+steering_requirements:
+
+  - id: REQ-STR-001
+    title: Throttle Signal Range
+    description: >
+      The throttle lever shall output an analog signal from
+      0.5V (idle) to 3.0V (full throttle), with 0V indicating a fault.
+    rationale: Standard throttle protocol with fault detection capability
+    type: INTERFACE
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-03-C01, IF-STR-02]
+    verified_by: TEST
+    test_id: TST-STR-001
+    status: DRAFT
+
+  - id: REQ-STR-002
+    title: Throttle Signal Validation
+    description: >
+      The VCU shall validate throttle signal using dual-redundant
+      ADC readings. If readings differ by more than 10%, the VCU
+      shall ignore throttle and enter FAULT state.
+    rationale: Single-point failure prevention for throttle
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-03-C01, SYS-08, F-STR-04]
+    verified_by: TEST
+    test_id: TST-STR-002
+    status: DRAFT
+
+  - id: REQ-STR-003
+    title: Steering Angle Reporting
+    description: >
+      The steering angle sensor shall report the handlebar angle
+      to the VCU at 20 Hz with a resolution of 0.5° or better.
+    rationale: Stability assist and speed limiting in turns
+    type: INTERFACE
+    priority: SHOULD
+    asil: QM
+    traces_to: [SYS-03-C03, IF-STR-01]
+    verified_by: TEST
+    test_id: TST-STR-003
+    status: DRAFT
+
+  - id: REQ-STR-004
+    title: Speed Limiting in Turns
+    description: >
+      When steering angle exceeds ±30°, the VCU shall limit
+      maximum speed to 10 km/h.
+    rationale: Stability at high steering angles
+    type: SAFETY
+    priority: SHOULD
+    asil: ASIL_A
+    traces_to: [SYS-03-C03, SYS-08, F-STR-02]
+    verified_by: TEST
+    test_id: TST-STR-004
+    status: DRAFT
+
+  - id: REQ-STR-005
+    title: Fold State Detection
+    description: >
+      The fold sensor shall report folded/unfolded state to the VCU.
+      When folded, the VCU shall prohibit motor engagement (DRIVE state blocked).
+    rationale: Prevent motor activation when scooter is folded
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-03-C04, IF-STR-04, F-STR-02]
+    verified_by: TEST
+    test_id: TST-STR-005
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — BRAKE SYSTEM REQUIREMENTS (SYS-04)
+# =============================================================================
+brake_requirements:
+
+  - id: REQ-BRK-001
+    title: Stopping Distance
+    description: >
+      Using combined braking (front disc + rear regen), the SDES shall
+      stop within 3.0 meters from 25 km/h on dry, level pavement.
+    rationale: Rider safety, derived from REQ-VEH-003
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-04-C01, SYS-04-C02, REQ-VEH-003]
+    verified_by: TEST
+    test_id: TST-BRK-001
+    status: DRAFT
+
+  - id: REQ-BRK-002
+    title: Mechanical Brake Independence
+    description: >
+      The front mechanical disc brake shall function independently
+      of all electronic systems. No electronics failure shall
+      degrade the front brake capability.
+    rationale: Fail-safe braking — always available
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_D
+    traces_to: [SYS-04-C01, F-BRK-04]
+    verified_by: ANALYSIS
+    test_id: TST-BRK-002
+    status: DRAFT
+
+  - id: REQ-BRK-003
+    title: Blended Braking Strategy
+    description: >
+      When the rear brake lever is actuated, the VCU shall apply
+      regenerative braking first. If deceleration demand exceeds
+      regen capability, the front disc brake supplements.
+    rationale: Maximize energy recovery while ensuring braking performance
+    type: FUNCTIONAL
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-04-C02, F-BRK-01]
+    verified_by: TEST
+    test_id: TST-BRK-003
+    status: DRAFT
+
+  - id: REQ-BRK-004
+    title: Brake Light Activation
+    description: >
+      The brake light shall illuminate within 100ms of any brake
+      lever actuation. Hard braking (decel > 3 m/s²) shall activate
+      a flashing pattern.
+    rationale: Visibility to other road users
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-04-C04, F-BRK-03]
+    verified_by: TEST
+    test_id: TST-BRK-004
+    status: DRAFT
+
+  - id: REQ-BRK-005
+    title: Brake Plausibility Check
+    description: >
+      The VCU shall compare brake lever input against measured
+      deceleration (from wheel speed). If brake lever is pressed
+      but no deceleration is detected within 500ms, a brake fault
+      warning shall be displayed on the IPC.
+    rationale: Detect brake failure or cable disconnect
+    type: SAFETY
+    priority: SHOULD
+    asil: ASIL_B
+    traces_to: [SYS-04-C03, SYS-08, F-BRK-04]
+    verified_by: TEST
+    test_id: TST-BRK-005
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — TYRE/WHEEL SYSTEM REQUIREMENTS (SYS-05)
+# =============================================================================
+tyre_requirements:
+
+  - id: REQ-TYR-001
+    title: Vehicle Speed Calculation
+    description: >
+      Vehicle speed shall be calculated as the average of front
+      wheel speed and motor-derived rear wheel speed. Update rate: 50 Hz.
+    rationale: Accurate speedometer display and control
+    type: FUNCTIONAL
+    priority: MUST
+    asil: ASIL_A
+    traces_to: [SYS-05-C04, F-TYR-02]
+    verified_by: TEST
+    test_id: TST-TYR-001
+    status: DRAFT
+
+  - id: REQ-TYR-002
+    title: Wheel Slip Detection
+    description: >
+      The VCU shall detect wheel slip when the ratio
+      (rear_speed - front_speed) / rear_speed exceeds 15%.
+      On detection, motor torque shall be reduced by 50%.
+    rationale: Traction control on wet/loose surfaces
+    type: SAFETY
+    priority: SHOULD
+    asil: ASIL_B
+    traces_to: [SYS-05-C04, SYS-08, F-TYR-02]
+    verified_by: TEST
+    test_id: TST-TYR-002
+    status: DRAFT
+
+  - id: REQ-TYR-003
+    title: Tyre Pressure Monitoring
+    description: >
+      The TPMS shall report tyre pressure to the VCU via BLE.
+      A low-pressure warning shall be raised at < 35 PSI.
+      A critical alert (speed limit to 15 km/h) at < 25 PSI.
+    rationale: Riding on underinflated tyres is a safety hazard
+    type: SAFETY
+    priority: SHOULD
+    asil: ASIL_A
+    traces_to: [SYS-05-C03, F-TYR-03]
+    verified_by: TEST
+    test_id: TST-TYR-003
+    status: DRAFT
+
+  - id: REQ-TYR-004
+    title: Odometer
+    description: >
+      The system shall maintain a cumulative odometer (total km travelled)
+      stored in non-volatile memory, surviving power cycles.
+    rationale: Trip tracking, service intervals
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-05-C04, F-TYR-04]
+    verified_by: TEST
+    test_id: TST-TYR-004
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — IPC REQUIREMENTS (SYS-06)
+# =============================================================================
+ipc_requirements:
+
+  - id: REQ-IPC-001
+    title: Primary Display Information
+    description: >
+      The IPC shall simultaneously display: current speed (km/h),
+      battery SOC (%), estimated range (km), drive mode, trip distance,
+      and clock.
+    rationale: Essential rider information
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-06-C01, F-IPC-01]
+    verified_by: DEMONSTRATION
+    test_id: TST-IPC-001
+    status: DRAFT
+
+  - id: REQ-IPC-002
+    title: Warning Display System
+    description: >
+      The IPC shall display warning/alert icons for:
+      low battery, motor over-temp, tyre pressure, brake fault,
+      connectivity loss, and generic fault code.
+    rationale: Rider awareness of vehicle health
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-06-C01, F-IPC-02]
+    verified_by: DEMONSTRATION
+    test_id: TST-IPC-002
+    status: DRAFT
+
+  - id: REQ-IPC-003
+    title: Display Update Rate
+    description: >
+      The IPC display shall refresh at a minimum of 10 Hz (100ms).
+    rationale: Smooth, real-time data display
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-06-C01, IF-IPC-01]
+    verified_by: TEST
+    test_id: TST-IPC-003
+    status: DRAFT
+
+  - id: REQ-IPC-004
+    title: Drive Mode Selection
+    description: >
+      The rider shall be able to cycle through drive modes
+      (ECO → NORMAL → SPORT → ECO) using a single button press.
+      The active mode shall be displayed on the IPC.
+    rationale: Rider control over speed and efficiency
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-06-C01, F-IPC-03]
+    verified_by: DEMONSTRATION
+    test_id: TST-IPC-004
+    status: DRAFT
+
+  - id: REQ-IPC-005
+    title: Audible Low Battery Alert
+    description: >
+      The IPC shall emit an audible beep every 30 seconds when
+      battery SOC drops below 10%.
+    rationale: Alert rider even if not looking at display
+    type: FUNCTIONAL
+    priority: SHOULD
+    asil: QM
+    traces_to: [SYS-06-C03, F-IPC-05]
+    verified_by: DEMONSTRATION
+    test_id: TST-IPC-005
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — SUSPENSION SYSTEM REQUIREMENTS (SYS-07)
+# =============================================================================
+suspension_requirements:
+
+  - id: REQ-SUS-001
+    title: Suspension Travel
+    description: >
+      The front fork shall provide a minimum suspension travel of 30mm.
+      The rear suspension shall provide a minimum travel of 25mm.
+    rationale: Ride comfort over urban obstacles (curbs, potholes)
+    type: PERFORMANCE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-07-C01, SYS-07-C02, F-SUS-01]
+    verified_by: INSPECTION
+    test_id: TST-SUS-001
+    status: DRAFT
+
+  - id: REQ-SUS-002
+    title: Ride Height Reporting
+    description: >
+      If equipped, the ride height sensor shall report suspension
+      displacement to the VCU at 10 Hz with 1mm resolution.
+    rationale: Road quality sensing, adaptive motor response
+    type: INTERFACE
+    priority: COULD
+    asil: QM
+    traces_to: [SYS-07-C03, IF-SUS-01, F-SUS-03]
+    verified_by: TEST
+    test_id: TST-SUS-002
+    status: DRAFT
+
+  - id: REQ-SUS-003
+    title: Rough Road Detection
+    description: >
+      The VCU shall detect rough road surfaces via accelerometer data.
+      When vibration amplitude exceeds 2g RMS over 1 second,
+      the VCU may reduce max speed to improve stability.
+    rationale: Rider comfort and safety on poor surfaces
+    type: FUNCTIONAL
+    priority: COULD
+    asil: ASIL_A
+    traces_to: [SYS-07, SYS-08, F-SUS-03]
+    verified_by: TEST
+    test_id: TST-SUS-003
+    status: DRAFT
+
+# =============================================================================
+# LEVEL 1 — VCU / SYSTEM INTEGRATION REQUIREMENTS (SYS-08)
+# =============================================================================
+vcu_requirements:
+
+  - id: REQ-VCU-001
+    title: Watchdog Supervision
+    description: >
+      The VCU safety co-processor shall monitor the main SoC via
+      a hardware watchdog. If the main SoC fails to send a heartbeat
+      within 200ms, the co-processor shall command motor shutdown.
+    rationale: Protection against main computer hang/crash
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-08-VCU2, SYS-08-VCU1]
+    verified_by: TEST
+    test_id: TST-VCU-001
+    status: DRAFT
+
+  - id: REQ-VCU-002
+    title: Service Health Monitoring
+    description: >
+      The VCU shall monitor the health of all software services
+      (BMS, Motor, Steering, Brake, Tyre, Suspension, IPC).
+      If any safety-critical service is unresponsive for > 500ms,
+      the VCU shall enter FAULT state.
+    rationale: Software watchdog for service-oriented architecture
+    type: SAFETY
+    priority: MUST
+    asil: ASIL_C
+    traces_to: [SYS-08, F-VCU-01]
+    verified_by: TEST
+    test_id: TST-VCU-002
+    status: DRAFT
+
+  - id: REQ-VCU-003
+    title: Message Bus Communication
+    description: >
+      All inter-service communication shall use ZeroMQ PUB/SUB
+      on topics defined in SDES-SDD-001 Section 6.
+      Message format shall be JSON with a timestamp field.
+    rationale: Standardized, decoupled communication
+    type: INTERFACE
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-08, SYS-09]
+    verified_by: TEST
+    test_id: TST-VCU-003
+    status: DRAFT
+
+  - id: REQ-VCU-004
+    title: OTA Update Capability
+    description: >
+      The SDES software shall be packageable as a snap and support
+      over-the-air updates with automatic rollback on failure.
+    rationale: Core Canonical value proposition, lifecycle management
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-08, SYS-09]
+    verified_by: DEMONSTRATION
+    test_id: TST-VCU-004
+    status: DRAFT
+
+  - id: REQ-VCU-005
+    title: Diagnostic Trouble Codes (DTC)
+    description: >
+      The VCU shall maintain a log of Diagnostic Trouble Codes.
+      Each DTC shall include: code, timestamp, severity, subsystem,
+      and description. DTCs shall persist across power cycles.
+    rationale: Fault diagnosis and traceability
+    type: FUNCTIONAL
+    priority: MUST
+    asil: QM
+    traces_to: [SYS-08, SYS-06]
+    verified_by: DEMONSTRATION
+    test_id: TST-VCU-005
+    status: DRAFT
+
+  - id: REQ-VCU-006
+    title: Data Logging
+    description: >
+      The VCU shall log all message bus data to timestamped
+      CSV/JSON files at the full message rate. Log files shall
+      rotate at 10MB to prevent storage exhaustion.
+    rationale: Post-ride analysis, debugging, fleet analytics
+    type: FUNCTIONAL
+    priority: SHOULD
+    asil: QM
+    traces_to: [SYS-08]
+    verified_by: TEST
+    test_id: TST-VCU-006
+    status: DRAFT
+
+# =============================================================================
+# TRACEABILITY SUMMARY
+# =============================================================================
+# Total Requirements: 47
+# By ASIL:
+#   ASIL_D: 6 (Steering fold, Throttle validation, Braking, Unintended accel, Mechanical brake, Stopping distance)
+#   ASIL_C: 9 (Speed limit, State machine, Startup test, Torque response, Smooth startup, Speed modes, Regen, Blended brake, Watchdog)
+#   ASIL_B: 10 (Battery protections, Motor temp, Regen disable, Slip detection, Tyre pressure, Brake plausibility, Over-current)
+#   ASIL_A: 4 (Vehicle speed calc, Rider weight, Speed in turns, Rough road)
+#   QM: 18 (Range, Weight, IPX5, SOC accuracy, Displays, Logging, OTA, etc.)
+# By Verification:
+#   TEST: 37
+#   DEMONSTRATION: 7
+#   ANALYSIS: 1
+#   INSPECTION: 2

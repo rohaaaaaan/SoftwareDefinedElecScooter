@@ -1,0 +1,31 @@
+# =============================================================================
+# SDES Brake System Service
+# =============================================================================
+# Manages regenerative + mechanical braking, brake light control.
+#
+# Publishes: brake/status
+# Subscribes: brake/command
+# ASIL: D (Brake failure = critical hazard)
+# Ref: SYS-04, REQ-BRK-001 through REQ-BRK-006
+
+[Unit]
+Description=SDES Brake System
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-brake
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

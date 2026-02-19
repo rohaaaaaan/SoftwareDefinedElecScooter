@@ -1,0 +1,32 @@
+# =============================================================================
+# SDES Telemetry / Data Logging Service
+# =============================================================================
+# Subscribes to configured topics and writes structured JSON logs to disk.
+# Supports file rotation and configurable topic selection.
+#
+# Subscribes: battery/status, motor/telemetry, vehicle/state, safety/alert
+#             (configurable in scooter_config.yaml)
+# Ref: REQ-VCU-006
+
+[Unit]
+Description=SDES Telemetry & Data Logger
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-telemetry
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=5
+
+# Needs write access to log directory
+ReadWritePaths=/var/log/sdes
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

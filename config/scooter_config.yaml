@@ -1,0 +1,159 @@
+# =============================================================================
+# SDES — Vehicle Configuration
+# =============================================================================
+# This file defines all configurable parameters for the scooter.
+# In production, this would be deployed via snap configuration or OTA.
+# Changing values here is equivalent to flashing new calibration data.
+
+vehicle:
+  name: "SDES Alpha"
+  model: "A1"
+  serial: "SDES-2026-0001"
+  region: "EU"                    # EU (25 km/h) or US (32 km/h)
+
+# --- Battery System (SYS-01) ---
+battery:
+  cell_type: "Samsung 35E"
+  configuration: "10S3P"          # 10 series, 3 parallel
+  nominal_voltage: 36.0           # Volts
+  max_voltage: 42.0               # Volts (4.2V × 10)
+  min_voltage: 30.0               # Volts (3.0V × 10)
+  capacity_ah: 10.5               # Amp-hours
+  capacity_wh: 378.0              # Watt-hours
+  max_discharge_current: 30.0     # Amps
+  max_charge_current: 2.0         # Amps
+
+  # Protection thresholds (from REQ-BAT-004 to REQ-BAT-009)
+  cell_overvoltage: 4.25          # V per cell → disconnect
+  cell_undervoltage: 2.80         # V per cell → motor shutdown
+  cell_balance_threshold: 0.050   # 50mV max delta
+  pack_overtemp: 60.0             # °C → disconnect (REQ-BAT-006)
+  pack_derating_temp: 50.0        # °C → begin power reduction
+  short_circuit_response_ms: 10   # ms to disconnect
+
+  # SOC thresholds
+  soc_warning: 15                 # % → warning on IPC
+  soc_critical: 5                 # % → critical alert
+  soc_regen_disable: 95           # % → disable regen (REQ-MOT-007)
+
+# --- Motor System (SYS-02) ---
+motor:
+  type: "BLDC Hub"
+  rated_power: 350                # Watts continuous
+  peak_power: 700                 # Watts (10s burst)
+  peak_duration: 10               # seconds
+  motor_kv: 16                    # RPM/V
+  max_torque: 18.0                # Nm
+  max_rpm: 600
+
+  # ESC / VESC settings
+  esc_protocol: "UART"            # UART or CAN
+  esc_baud_rate: 115200
+  torque_response_time_ms: 50     # REQ-MOT-003
+  max_jerk: 0.5                   # g (REQ-MOT-004)
+
+  # Speed modes (REQ-MOT-005)
+  speed_modes:
+    ECO:
+      max_speed_kmh: 15
+      power_limit_pct: 40
+      regen_strength: "LOW"
+    NORMAL:
+      max_speed_kmh: 20
+      power_limit_pct: 70
+      regen_strength: "MEDIUM"
+    SPORT:
+      max_speed_kmh: 25           # EU limit
+      power_limit_pct: 100
+      regen_strength: "HIGH"
+
+  # Temperature protection (REQ-MOT-008)
+  derating_start_temp: 80.0       # °C → linear derating begins
+  cutoff_temp: 120.0              # °C → motor off
+
+  # Regen braking (REQ-MOT-006)
+  regen_current:
+    LOW: 5.0                      # Amps
+    MEDIUM: 10.0
+    HIGH: 15.0
+
+# --- Steering System (SYS-03) ---
+steering:
+  max_angle: 45.0                 # degrees
+  throttle_min_voltage: 0.5       # V → idle (REQ-STR-001)
+  throttle_max_voltage: 3.0       # V → full throttle
+  throttle_fault_voltage: 0.0     # V → wire fault
+  throttle_dual_adc_tolerance: 10 # % mismatch → FAULT (REQ-STR-002)
+  sharp_turn_angle: 30.0          # ° → speed limit (REQ-STR-004)
+  sharp_turn_speed_limit: 10.0    # km/h
+
+# --- Brake System (SYS-04) ---
+brake:
+  front_type: "Disc_120mm"
+  rear_type: "Regenerative"
+  brake_light_delay_ms: 100       # REQ-BRK-004
+  hard_brake_threshold: 3.0       # m/s² → flash pattern
+  plausibility_timeout_ms: 500    # REQ-BRK-005
+
+# --- Tyre/Wheel System (SYS-05) ---
+tyre:
+  size: "10x2.5"
+  circumference_m: 0.785          # π × 0.25m diameter (for speed calc)
+  front_nominal_psi: 48.0
+  rear_nominal_psi: 52.0
+  low_pressure_psi: 35.0          # Warning threshold
+  critical_pressure_psi: 25.0     # Speed limit threshold
+  critical_speed_limit_kmh: 15.0
+  slip_ratio_threshold: 0.15      # 15% → traction control (REQ-TYR-002)
+  slip_torque_reduction: 0.50     # 50% reduction
+
+# --- IPC / Dashboard (SYS-06) ---
+ipc:
+  display_refresh_hz: 10          # REQ-IPC-003
+  websocket_port: 8765
+  low_battery_beep_interval_s: 30 # REQ-IPC-005
+  auto_headlight_lux: 200         # Below this → headlight ON
+
+# --- Suspension System (SYS-07) ---
+suspension:
+  front_travel_mm: 30
+  rear_travel_mm: 25
+  rough_road_threshold_g: 2.0     # REQ-SUS-003
+  sensing_rate_hz: 10
+
+# --- VCU (SYS-08) ---
+vcu:
+  watchdog_timeout_ms: 200        # REQ-VCU-001
+  service_health_timeout_ms: 500  # REQ-VCU-002
+  auto_sleep_timeout_s: 300       # 5 minutes idle → OFF
+  self_test_timeout_s: 5          # REQ-VEH-007
+
+# --- Message Bus ---
+message_bus:
+  transport: "tcp"
+  host: "127.0.0.1"
+  pub_port: 5555                  # PUB socket
+  sub_port: 5556                  # SUB socket (if using XPUB/XSUB proxy)
+  heartbeat_interval_ms: 100
+  message_max_age_ms: 200         # Reject stale messages
+
+# --- Telemetry / Logging ---
+telemetry:
+  log_directory: "/var/log/sdes"
+  log_format: "json"              # json or csv
+  max_file_size_mb: 10            # Rotate at this size (REQ-VCU-006)
+  log_topics:
+    - "battery/status"
+    - "motor/telemetry"
+    - "vehicle/state"
+    - "safety/alert"
+
+# --- Simulation ---
+simulation:
+  enabled: true                   # true = no real hardware
+  tick_rate_hz: 50                # Simulation loop frequency
+  initial_soc: 85.0               # Starting battery percentage
+  rider_weight_kg: 75.0
+  road_grade_pct: 0.0             # Flat road
+  ambient_temp_c: 25.0
+  wind_speed_kmh: 0.0

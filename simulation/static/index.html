@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDES — Simulation IDE</title>
+    <meta name="description" content="Simulink-style simulation environment for the Software-Defined Electric Scooter">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+
+<body>
+
+    <!-- ═════════ TOP TOOLBAR ═════════ -->
+    <header id="toolbar" class="toolbar">
+        <div class="toolbar-left">
+            <span class="logo">⚡ SDES</span>
+            <span class="logo-sub">Simulation IDE</span>
+        </div>
+        <div class="toolbar-center">
+            <button id="btn-start" class="sim-btn sim-start" title="Start Simulation">▶</button>
+            <button id="btn-stop" class="sim-btn sim-stop" title="Stop Simulation" disabled>⏹</button>
+            <div class="speed-group">
+                <label>Speed:</label>
+                <button class="speed-btn active" data-speed="1">1×</button>
+                <button class="speed-btn" data-speed="2">2×</button>
+                <button class="speed-btn" data-speed="5">5×</button>
+            </div>
+            <div class="scenario-group">
+                <select id="scenario-select" class="scenario-select">
+                    <option value="normal">🛴 Normal Ride</option>
+                    <option value="emergency_brake">🛑 Emergency Brake</option>
+                    <option value="low_battery">🪫 Low Battery</option>
+                    <option value="tyre_blowout">💨 Tyre Blowout</option>
+                    <option value="hill_climb">⛰️ Hill Climb</option>
+                </select>
+            </div>
+            <div class="sim-timer">
+                <span class="timer-icon">⏱</span>
+                <span id="sim-elapsed">00:00:00</span>
+            </div>
+        </div>
+        <div class="toolbar-right">
+            <span id="sim-status-badge" class="status-badge offline">OFFLINE</span>
+        </div>
+    </header>
+
+    <!-- ═════════ MAIN LAYOUT ═════════ -->
+    <div class="main-layout">
+
+        <!-- ── LEFT SIDEBAR: Book Navigation ── -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <span class="book-icon">📖</span>
+                <span class="book-title">Project Book</span>
+            </div>
+            <ul class="chapter-list">
+                <li class="chapter active" data-page="overview">
+                    <span class="ch-num">0</span>
+                    <span class="ch-title">Overview</span>
+                </li>
+                <li class="chapter" data-page="requirements">
+                    <span class="ch-num">1</span>
+                    <span class="ch-title">Requirements</span>
+                </li>
+                <li class="chapter" data-page="design">
+                    <span class="ch-num">2</span>
+                    <span class="ch-title">Systems Design</span>
+                </li>
+                <li class="chapter" data-page="sysml">
+                    <span class="ch-num">3</span>
+                    <span class="ch-title">SysML Diagrams</span>
+                </li>
+                <li class="chapter" data-page="safety">
+                    <span class="ch-num">4</span>
+                    <span class="ch-title">Safety Analysis</span>
+                </li>
+                <li class="chapter" data-page="source">
+                    <span class="ch-num">5</span>
+                    <span class="ch-title">Source Code</span>
+                </li>
+                <li class="chapter" data-page="config">
+                    <span class="ch-num">6</span>
+                    <span class="ch-title">Configuration</span>
+                </li>
+                <li class="chapter sim-chapter" data-page="simulation">
+                    <span class="ch-num">▶</span>
+                    <span class="ch-title">Simulation</span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <span class="version-tag">v1.0 • Phase 4</span>
+            </div>
+        </nav>
+
+        <!-- ── CONTENT AREA ── -->
+        <main id="content-area" class="content-area">
+
+            <!-- Overview page (default) -->
+            <div id="page-overview" class="page active">
+                <div class="doc-content">
+                    <div class="doc-header">
+                        <h1>⚡ SDES — Software-Defined Electric Scooter</h1>
+                        <p class="doc-subtitle">An automotive-grade embedded software architecture for a connected
+                            electric scooter</p>
+                    </div>
+                    <div id="readme-content" class="markdown-body">
+                        <p class="loading-text">Loading project overview...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document pages (loaded dynamically) -->
+            <div id="page-requirements" class="page">
+                <div class="doc-content">
+                    <div class="doc-toolbar">
+                        <button class="edit-btn" data-doc="01_Systems_Decomposition.md">✏️ Edit</button>
+                        <button class="save-btn hidden" data-doc="01_Systems_Decomposition.md">💾 Save</button>
+                    </div>
+                    <div id="doc-requirements" class="markdown-body">
+                        <p class="loading-text">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-design" class="page">
+                <div class="doc-content">
+                    <div class="doc-toolbar">
+                        <button class="edit-btn" data-doc="01_Systems_Decomposition.md">✏️ Edit</button>
+                        <button class="save-btn hidden" data-doc="01_Systems_Decomposition.md">💾 Save</button>
+                    </div>
+                    <div id="doc-design" class="markdown-body">
+                        <p class="loading-text">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-sysml" class="page">
+                <div class="doc-content">
+                    <div class="doc-toolbar">
+                        <button class="edit-btn" data-doc="03_SysML_Diagrams.md">✏️ Edit</button>
+                        <button class="save-btn hidden" data-doc="03_SysML_Diagrams.md">💾 Save</button>
+                    </div>
+                    <div id="doc-sysml" class="markdown-body">
+                        <p class="loading-text">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-safety" class="page">
+                <div class="doc-content">
+                    <div class="doc-toolbar">
+                        <button class="edit-btn" data-doc="04_Safety_Analysis.md">✏️ Edit</button>
+                        <button class="save-btn hidden" data-doc="04_Safety_Analysis.md">💾 Save</button>
+                    </div>
+                    <div id="doc-safety" class="markdown-body">
+                        <p class="loading-text">Loading...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-source" class="page">
+                <div class="source-layout">
+                    <div class="file-tree" id="file-tree">
+                        <p class="loading-text">Loading file tree...</p>
+                    </div>
+                    <div class="source-viewer">
+                        <div class="source-header">
+                            <span id="source-filename" class="source-filename">Select a file</span>
+                        </div>
+                        <pre id="source-code" class="source-code"><code>// Select a file from the tree</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-config" class="page">
+                <div class="doc-content">
+                    <div class="doc-toolbar">
+                        <button id="config-edit-btn" class="edit-btn">✏️ Edit</button>
+                        <button id="config-save-btn" class="save-btn hidden">💾 Save</button>
+                    </div>
+                    <pre id="config-content" class="source-code config-code"><code>Loading configuration...</code></pre>
+                </div>
+            </div>
+
+            <!-- ═══ SIMULATION PAGE ═══ -->
+            <div id="page-simulation" class="page">
+                <div class="sim-container">
+                    <!-- Block Diagram Canvas -->
+                    <div class="block-diagram-wrapper">
+                        <canvas id="block-canvas" width="1200" height="600"></canvas>
+                        <!-- Service info tooltip -->
+                        <div id="block-tooltip" class="block-tooltip hidden"></div>
+                    </div>
+
+                    <!-- ═══ SCENARIO BUILDER ═══ -->
+                    <div class="scenario-builder" id="scenario-builder">
+                        <div class="scenario-header">
+                            <h3>🎛️ Scenario Builder</h3>
+                            <div class="scenario-status" id="scenario-status">
+                                <span class="scenario-badge idle">No Scenario</span>
+                            </div>
+                        </div>
+
+                        <!-- Profile Palette (draggable blocks) -->
+                        <div class="scenario-palette" id="scenario-palette">
+                            <!-- Dynamically populated from /api/sim/profiles -->
+                        </div>
+
+                        <!-- Timeline (drop zone) -->
+                        <div class="scenario-timeline-section">
+                            <div class="timeline-label">
+                                <span>Timeline</span>
+                                <span class="timeline-duration" id="timeline-duration">0.0s</span>
+                            </div>
+                            <div class="scenario-timeline" id="scenario-timeline">
+                                <div class="timeline-empty" id="timeline-empty">
+                                    Drag profile blocks here to build your scenario
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Block Editor (shown when a block is selected) -->
+                        <div class="block-editor-panel hidden" id="block-editor-panel"></div>
+
+                        <!-- Preview Chart -->
+                        <div class="scenario-preview-section">
+                            <div class="preview-label">Throttle / Brake Preview</div>
+                            <canvas id="scenario-preview-canvas" width="800" height="100"></canvas>
+                        </div>
+
+                        <!-- Controls -->
+                        <div class="scenario-controls">
+                            <button class="scenario-btn primary" id="scenario-load-btn" disabled>
+                                ▶ Load Scenario
+                            </button>
+                            <button class="scenario-btn danger" id="scenario-clear-btn" disabled>
+                                ✕ Clear
+                            </button>
+                            <button class="scenario-btn secondary" id="scenario-export-btn" disabled>
+                                📋 Export JSON
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ═════════ BOTTOM TELEMETRY PANEL ═════════ -->
+    <div id="telemetry-panel" class="telemetry-panel">
+        <div class="telemetry-header" id="telemetry-header">
+            <span>📊 Live Telemetry</span>
+            <button id="telemetry-toggle" class="panel-toggle">▼</button>
+        </div>
+        <div class="telemetry-body" id="telemetry-body">
+            <div class="chart-row">
+                <div class="mini-chart">
+                    <div class="chart-label">Speed (km/h)</div>
+                    <canvas id="chart-speed" width="350" height="100"></canvas>
+                </div>
+                <div class="mini-chart">
+                    <div class="chart-label">Battery SOC (%)</div>
+                    <canvas id="chart-soc" width="350" height="100"></canvas>
+                </div>
+                <div class="mini-chart">
+                    <div class="chart-label">Motor Temp (°C)</div>
+                    <canvas id="chart-motor-temp" width="350" height="100"></canvas>
+                </div>
+                <div class="mini-chart">
+                    <div class="chart-label">Power (W)</div>
+                    <canvas id="chart-power" width="350" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'dark',
+            themeVariables: {
+                darkMode: true,
+                background: '#1a1d26',
+                primaryColor: '#1565c0',
+                primaryTextColor: '#e8ecf4',
+                primaryBorderColor: '#42a5f5',
+                lineColor: '#00d4ff',
+                secondaryColor: '#2e7d32',
+                tertiaryColor: '#222630',
+                fontFamily: 'Inter',
+                fontSize: '11px',
+            },
+            flowchart: { curve: 'basis', padding: 15, htmlLabels: false },
+            sequence: { actorMargin: 50 },
+        });
+    </script>
+    <script src="/static/app.js?v=3"></script>
+</body>
+
+</html>

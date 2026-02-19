@@ -1,0 +1,33 @@
+# =============================================================================
+# SDES Motor Controller Interface Service
+# =============================================================================
+# Controls the BLDC hub motor via ESC (VESC). Handles torque commands,
+# regen braking, and motor protection.
+#
+# Publishes: motor/telemetry (50 Hz)
+# Subscribes: motor/command
+# ASIL: C (Unintended acceleration = hazard)
+# Ref: SYS-02, REQ-MOT-001 through REQ-MOT-010
+
+[Unit]
+Description=SDES Motor Controller Interface
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-motor
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

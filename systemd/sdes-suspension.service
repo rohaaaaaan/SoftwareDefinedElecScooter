@@ -1,0 +1,30 @@
+# =============================================================================
+# SDES Suspension Monitor Service
+# =============================================================================
+# Monitors ride height, vibration levels, and road quality.
+#
+# Publishes: suspension/status
+# ASIL: A (Suspension failure = reduced stability)
+# Ref: SYS-07, REQ-SUS-001 through REQ-SUS-003
+
+[Unit]
+Description=SDES Suspension Monitor
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-suspension
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

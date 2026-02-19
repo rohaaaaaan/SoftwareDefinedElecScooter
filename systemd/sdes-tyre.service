@@ -1,0 +1,30 @@
+# =============================================================================
+# SDES Tyre / Wheel Monitoring Service
+# =============================================================================
+# Monitors tyre pressure (TPMS), wheel speed, slip detection, odometer.
+#
+# Publishes: tyre/status
+# ASIL: B (Tyre failure at speed = hazard)
+# Ref: SYS-05, REQ-TYR-001 through REQ-TYR-004
+
+[Unit]
+Description=SDES Tyre & Wheel Monitor
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-tyre
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

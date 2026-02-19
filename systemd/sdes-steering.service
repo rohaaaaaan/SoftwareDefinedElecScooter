@@ -1,0 +1,30 @@
+# =============================================================================
+# SDES Steering / Rider Input Service
+# =============================================================================
+# Reads throttle, brake levers, steering angle, and fold sensor.
+#
+# Publishes: steering/input (50 Hz)
+# ASIL: D (Steering failure = critical hazard)
+# Ref: SYS-03, REQ-STR-001 through REQ-STR-005
+
+[Unit]
+Description=SDES Steering & Rider Input
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+After=sdes-bus.service
+Requires=sdes-bus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/sdes-steering
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=on-failure
+RestartSec=3
+WatchdogSec=5
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

@@ -1,0 +1,30 @@
+# =============================================================================
+# SDES Message Bus — ZeroMQ XPUB/XSUB Proxy
+# =============================================================================
+# This MUST start before any other SDES service.
+# All inter-service communication flows through this proxy.
+#
+# Ref: SDES-SDD-001 Section 6 (Software Architecture Mapping)
+
+[Unit]
+Description=SDES Message Bus (ZeroMQ Proxy)
+Documentation=https://github.com/rohan/sdes
+PartOf=sdes.target
+Before=sdes-bms.service sdes-motor.service sdes-steering.service sdes-brake.service sdes-tyre.service sdes-suspension.service sdes-vcu.service sdes-ipc.service sdes-telemetry.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -m sdes.core.message_bus
+Environment=PYTHONPATH=/snap/sdes/current/lib
+Environment=SDES_CONFIG=/snap/sdes/current/config/scooter_config.yaml
+Restart=always
+RestartSec=2
+WatchdogSec=10
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=sdes.target

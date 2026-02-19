@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SDES — Instrument Panel Cluster</title>
+  <meta name="description" content="Software-Defined Electric Scooter real-time telemetry dashboard">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- ========== Connection Banner ========== -->
+  <div id="connection-banner" class="connection-banner disconnected">
+    <span id="connection-dot" class="dot"></span>
+    <span id="connection-text">Connecting…</span>
+  </div>
+
+  <!-- ========== Main Dashboard ========== -->
+  <div class="dashboard">
+
+    <!-- ── Top Bar ── -->
+    <header class="top-bar">
+      <div class="top-left">
+        <span class="logo">SDES</span>
+        <span class="version">v1.0</span>
+      </div>
+      <div class="top-center">
+        <span id="vehicle-state" class="state-badge">OFF</span>
+        <span id="drive-mode" class="mode-badge">NORMAL</span>
+      </div>
+      <div class="top-right">
+        <span id="clock" class="clock">--:--</span>
+      </div>
+    </header>
+
+    <!-- ── Primary Gauges Row ── -->
+    <section class="gauges-row">
+
+      <!-- Speed Gauge -->
+      <div class="gauge-container speed-gauge-container">
+        <canvas id="speed-canvas" width="320" height="320"></canvas>
+        <div class="gauge-label-group">
+          <span id="speed-value" class="gauge-big-value">0</span>
+          <span class="gauge-unit">km/h</span>
+        </div>
+      </div>
+
+      <!-- Battery Gauge -->
+      <div class="gauge-container battery-gauge-container">
+        <canvas id="battery-canvas" width="280" height="280"></canvas>
+        <div class="gauge-label-group">
+          <span id="soc-value" class="gauge-big-value">--</span>
+          <span class="gauge-unit">%</span>
+        </div>
+        <div class="battery-sub-info">
+          <span id="voltage-value">--V</span>
+          <span id="current-value">--A</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Stats Cards Row ── -->
+    <section class="stats-row">
+
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-body">
+          <span class="stat-label">Power</span>
+          <span id="power-value" class="stat-value">0 W</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-body">
+          <span class="stat-label">Motor Temp</span>
+          <span id="motor-temp-value" class="stat-value">-- °C</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🔋</div>
+        <div class="stat-body">
+          <span class="stat-label">Battery Temp</span>
+          <span id="battery-temp-value" class="stat-value">-- °C</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📏</div>
+        <div class="stat-body">
+          <span class="stat-label">Range</span>
+          <span id="range-value" class="stat-value">-- km</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🛣️</div>
+        <div class="stat-body">
+          <span class="stat-label">Trip</span>
+          <span id="trip-value" class="stat-value">0.00 km</span>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">📊</div>
+        <div class="stat-body">
+          <span class="stat-label">Odometer</span>
+          <span id="odo-value" class="stat-value">0.00 km</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ── Tyre & Pressure Visual ── -->
+    <section class="tyre-section">
+      <h2 class="section-title">Tyre Status</h2>
+      <div class="tyre-visual">
+        <div class="tyre-card">
+          <div class="tyre-icon">🛞</div>
+          <span class="tyre-label">Front</span>
+          <span id="front-psi" class="tyre-value">-- PSI</span>
+          <span id="front-speed-tyre" class="tyre-speed">-- km/h</span>
+        </div>
+        <div class="tyre-scooter-icon">
+          🛴
+        </div>
+        <div class="tyre-card">
+          <div class="tyre-icon">🛞</div>
+          <span class="tyre-label">Rear</span>
+          <span id="rear-psi" class="tyre-value">-- PSI</span>
+          <span id="rear-speed-tyre" class="tyre-speed">-- km/h</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Warnings & DTCs ── -->
+    <section class="alerts-section">
+      <h2 class="section-title">Alerts</h2>
+      <div id="alerts-container" class="alerts-container">
+        <div class="alert-none">✅ All systems nominal</div>
+      </div>
+    </section>
+
+    <!-- ── Suspension & Vibration ── -->
+    <section class="suspension-section">
+      <h2 class="section-title">Ride Quality</h2>
+      <div class="suspension-row">
+        <div class="suspension-bar-group">
+          <span class="sus-label">Front</span>
+          <div class="sus-bar-track">
+            <div id="sus-front-bar" class="sus-bar" style="width: 10%"></div>
+          </div>
+          <span id="sus-front-val" class="sus-val">0 mm</span>
+        </div>
+        <div class="suspension-bar-group">
+          <span class="sus-label">Rear</span>
+          <div class="sus-bar-track">
+            <div id="sus-rear-bar" class="sus-bar" style="width: 13%"></div>
+          </div>
+          <span id="sus-rear-val" class="sus-val">0 mm</span>
+        </div>
+        <div class="suspension-bar-group">
+          <span class="sus-label">Vibration</span>
+          <div class="sus-bar-track">
+            <div id="vib-bar" class="sus-bar vib" style="width: 5%"></div>
+          </div>
+          <span id="vib-val" class="sus-val">0.00 g</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Brake Light Indicator ── -->
+    <section class="brake-section">
+      <div id="brake-light-ind" class="brake-light off">BRAKE</div>
+    </section>
+
+    <!-- ── Footer ── -->
+    <footer class="footer">
+      <span>SDES Instrument Panel Cluster • ISO 26262 Compliant</span>
+      <span id="uptime">Uptime: 0s</span>
+    </footer>
+
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
